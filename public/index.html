@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Niagara | Mushroom Map</title>
+<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36"><path fill="#c4ed8b" d="M2 20C2 2 34 2 34 20H2M15 22h6l3 10H12z"/><path stroke="#163b36" stroke-width="2" fill="none" d="M10 19Q13 9 18 8Q24 10 26 19"/></svg>Mushroom Map</div><span class="region">NIAGARA • ONTARIO</span><button id="info">Data & method</button><button id="saved">☆ Saved (0)</button></header>
+<main><aside id="panel"><div id="finder">
+<div class="filters"><div class="pair"><select aria-label="Ownership" id="owner"><option value="1">Likely private</option><option value="2">Likely public</option><option value="0">Unresolved</option><option value="">All ownership</option></select><select aria-label="Municipality" id="town"><option value="">All municipalities</option></select></div>
+<select id="type" aria-label="Wetland type" style="width:100%"><option value="">All wetland types</option></select>
+<div class="heading">Wetland acres per parcel <button class="link" id="reset">Reset</button></div>
+<div class="chips" id="chips"><button data-min="0" class="active">Any</button><button data-min="1">1+</button><button data-min="5">5+</button><button data-min="10">10+</button><button data-min="25">25+</button><button data-min="50">50+</button></div>
+<div class="pair"><input id="min" type="number" min="0" placeholder="Min acres" aria-label="Minimum wetland acreage"><input id="max" type="number" min="0" placeholder="Max acres" aria-label="Maximum wetland acreage"><button id="more">Ecology +</button></div>
+<div id="extra" hidden><div class="pair"><label>Min. tree cover %<input id="tree" type="number" min="0" max="100" value="0"></label></div>
+<label><input type="checkbox" id="farm"> At least 5% mapped cropland</label><label><input type="checkbox" id="flag"> Exclude provincial wetland flags</label><label><input type="checkbox" id="water"> No seasonal surface water detected</label><label><input type="checkbox" id="near"> Parcel edge within 100 m of road</label></div>
+<div class="pair"><label><input type="checkbox" id="visible"> In map view</label><button id="fit" class="link">Fit matches</button></div></div>
+<div class="stats"><div id="count" aria-live="polite">Loading parcels…</div><button id="export">↓ CSV</button></div>
+<div class="sort"><select id="sort" aria-label="Sort matches"><option value="wet">Most wetland acres</option><option value="acres">Largest property</option><option value="trees">Most tree cover %</option><option value="crop">Most cropland %</option><option value="road">Closest road</option></select></div>
+<div id="list"></div></div><div id="detail" hidden></div></aside>
+<section><div id="map"></div><div class="switch"><button id="street" class="active">Streets</button><button id="sat">Satellite</button><button id="region">All Niagara</button></div>
+<div class="legend" role="group" aria-label="Map layers">
+<div id="layerMenu" hidden><div class="heading">Ecology layers <button id="restoreLayers" class="link">Reset layers</button></div><div id="choices"></div></div>
+<div id="layerError" role="status"></div><div id="activeLayers"></div><div id="baseLayers"></div><button id="layersBtn" aria-controls="layerMenu"></button></div>
+<div id="help">Click a parcel or select a result to inspect it.</div></section></main>
+<dialog id="about"><button id="close">Close</button><h2>Reading the map</h2>
+<p>Blue shows mapped wetlands inside the selected properties. Green outlines show property boundaries. Click a property for its wetland acres, ecology and historical assessment. The map opens on likely private parcels, ranked by wetland acreage.</p>
+<p><b>Gold woodland</b> shows the largest group of connected 20 m tree cells in each parcel beyond a precautionary 30 m wetland margin. The model uses slope up to 15%, imperfect or better drainage and no detected 2021 surface water. It excludes cells near the parcel edge. A zero means no patch met all these conditions. It does not mean the property has no trees.</p>
+<p><b>Layers +</b> shows additional features inside matching parcels. Turn layers on individually to compare them. The tree layer includes woodland inside wetlands. Deciduous mapping comes from a separate vegetation survey and includes deciduous swamps. These layers can overlap. The areas are estimates from a 20 m grid clipped to parcel boundaries. Small features may be missed. Seasonal surface water describes 2021 observations and cannot predict flood risk.</p>
+<p>9,081 Niagara assessment parcels intersect mapped wetlands. Totals add the wetland area on each matching parcel. Overlapping assessments may count the same area twice. Wetlands outside mapped parcels are excluded.</p>
+<p>Ownership is estimated from February 2020 NPCA assessment names. Recognized public entities are marked likely public, other usable names generally likely private, and unclear records unresolved. Check current title with OnLand. The assessment loads from NPCA when you select a parcel.</p>
+<p>Ecology describes the whole property. Mapped wetland acreage does not establish cultivation rights or suitability. Saved notes remain in this browser. Only saved wetland properties appear here.</p>
+<p>Related properties share the same normalized 2020 assessment name. The group acreage merges wetland overlaps. A shared name can refer to different people. Current ownership, active farming and mailing addresses need confirmation.</p>
+<p>Business matching uses the recorded organization name, the numbered street address with a local map check, or a listing point inside the assessment. A point alone is weak evidence. The CSV includes the first match per parcel. Listings are a snapshot, and coverage varies. The historical assessment name loads from NPCA when a parcel opens.</p>
+<p><a href="https://docs.overturemaps.org/guides/places/">Overture Maps Foundation Places</a> · 16 December 2026 · selected records under <a href="CDLA-Permissive-2.0.txt">CDLA Permissive 2.0</a> and CC0, provider indicated on each listing. Also © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors (ODbL)</a> and <a href="https://www.niagaraopendata.ca/dataset/wineries">Niagara Region wineries</a>. Selected farm website contacts checked December 2026.</p><p>Wetland and parcel boundaries are simplified. Wetland type is dominant by sample. Parcel percentages and provincial flags may miss small features. Ontario wetlands include geometry revisions through August 2026. Agriculture is a land-cover estimate. Terrain and soils may differ locally.</p>
+<p><a href="https://data.ontario.ca/dataset/wetlands">Ontario wetlands</a> · <a href="https://services1.arcgis.com/d0ZCwU7eGKVeNiEE/ArcGIS/rest/services/Parcels_Cityview/FeatureServer/0">NPCA Parcels Cityview</a> · NPCA 2020 ELC, Roads ORN and planning areas · <a href="https://esa-worldcover.org/en/data-access">ESA WorldCover 2021 v200 © ESA WorldCover project, modified Copernicus Sentinel data</a> · EC JRC Global Surface Water 2021 · AWS Terrain Tiles · Ontario Soil Survey Complex · Ontario lower tier municipalities · <a href="Leaflet-LICENSE.txt">Leaflet</a></p></dialog>
+<script src="leaflet.js"></script>
+<script src="data/parcels.js"></script>
+<script src="data/municipal.js"></script>
+<script src="data/boundaries.js"></script>
+<script src="data/directoryData.js"></script>
+<script src="data.js"></script>
+<script src="research.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
